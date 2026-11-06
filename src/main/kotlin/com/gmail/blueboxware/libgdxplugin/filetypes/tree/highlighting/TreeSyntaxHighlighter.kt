@@ -28,7 +28,7 @@ import com.intellij.psi.tree.IElementType
 class TreeSyntaxHighlighter : SyntaxHighlighterBase() {
     override fun getHighlightingLexer(): Lexer = TreeLexerAdapter()
 
-    override fun getTokenHighlights(tokenType: IElementType?): Array<out TextAttributesKey?> {
+    override fun getTokenHighlights(tokenType: IElementType): Array<out TextAttributesKey> {
         val attributes = when (tokenType) {
             TreeElementTypes.COLON -> COLON
             TreeElementTypes.LPAREN, TreeElementTypes.RPAREN -> PAREN

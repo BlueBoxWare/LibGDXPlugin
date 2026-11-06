@@ -16,11 +16,13 @@
 package com.gmail.blueboxware.libgdxplugin.inspections.kotlin
 
 import com.gmail.blueboxware.libgdxplugin.message
+import com.gmail.blueboxware.libgdxplugin.utils.classId
 import com.gmail.blueboxware.libgdxplugin.utils.findClass
 import com.intellij.codeInspection.ProblemsHolder
-import com.intellij.psi.impl.source.PsiClassReferenceType
-import org.jetbrains.kotlin.asJava.LightClassUtil
-import org.jetbrains.kotlin.asJava.elements.KtLightField
+import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.symbols.KaPropertySymbol
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
+import org.jetbrains.kotlin.analysis.api.types.isSubtypeOf
 import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.KtObjectDeclaration
 import org.jetbrains.kotlin.psi.KtProperty
@@ -44,18 +46,15 @@ internal class KotlinStaticResourceInspection : LibGDXKotlinBaseInspection() {
 
             if (!dcl.isTopLevel && grandparent !is KtObjectDeclaration) return
 
-            LightClassUtil.getLightClassBackingField(dcl)?.let { backingField ->
-                (backingField as? KtLightField)?.let { field ->
-                    (field.type as? PsiClassReferenceType)?.let { type ->
-                        type.resolve()?.let { clazz ->
-                            if (clazz.isInheritor(disposableClass, true)) {
-                                holder.registerProblem(dcl, message("static.resources.problem.descriptor"))
-                            }
-                        }
-                    }
+            val isResource = analyze(dcl) {
+                disposableClass.classId()?.let { classId ->
+                    (dcl.symbol as? KaPropertySymbol)?.backingFieldSymbol?.returnType?.isSubtypeOf(classId)
                 }
             }
 
+            if (isResource == true) {
+                holder.registerProblem(dcl, message("static.resources.problem.descriptor"))
+            }
 
         }
 

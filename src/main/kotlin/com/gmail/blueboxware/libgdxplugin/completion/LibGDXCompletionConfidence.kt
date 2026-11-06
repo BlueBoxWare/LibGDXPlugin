@@ -6,9 +6,7 @@ import com.intellij.ide.highlighter.JavaFileType
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.*
 import com.intellij.util.ThreeState
-import org.jetbrains.kotlin.asJava.toLightAnnotation
 import org.jetbrains.kotlin.idea.KotlinFileType
-import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
@@ -95,8 +93,8 @@ internal class LibGDXCompletionConfidence : CompletionConfidence() {
                     }
 
                     // GDXAssets annotation
-                    if (call.getParentOfType<KtAnnotationEntry>()
-                            ?.toLightAnnotation()?.qualifiedName == ASSET_ANNOTATION_NAME
+                    if (contextElement.getParentOfType<KtStringTemplateExpression>()
+                            ?.isInAnnotation(ASSET_ANNOTATION_NAME) == true
                     ) {
                         return ThreeState.NO
                     }

@@ -35,7 +35,6 @@ class ShowInfo : LibGDXCodeInsightFixtureTestCase() {
         println()
 
         println("PLUGINS:")
-        @Suppress("UnstableApiUsage")
         PluginDetailsService.getInstance().getActivePlugins().sortedBy { it.name }.forEach { plugin ->
             val enabled = !PluginManagerCore.isDisabled(plugin.id)
             val loaded = PluginManagerCore.isLoaded(plugin.id)

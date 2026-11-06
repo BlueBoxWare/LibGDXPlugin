@@ -354,8 +354,4 @@ abstract class LibGDXCodeInsightFixtureTestCase : LightJavaCodeInsightFixtureTes
         undoManager.undo(fileEditor)
     }
 
-    override fun setUp() {
-        super.setUp()
-    }
-
 }

@@ -9,6 +9,7 @@ import com.intellij.openapi.roots.impl.LibraryScopeCache
 import com.intellij.psi.*
 import com.intellij.psi.impl.source.PsiClassReferenceType
 import com.intellij.psi.impl.source.tree.LeafPsiElement
+import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.PsiElementProcessor
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.TokenSet
@@ -17,15 +18,19 @@ import com.intellij.psi.util.InheritanceUtil
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.TypeConversionUtil
 import com.intellij.util.PathUtil
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
+import org.jetbrains.kotlin.analysis.api.javaInterop.asPsiClass
 import org.jetbrains.kotlin.analysis.api.javaInterop.namedClassSymbol
 import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.asJava.classes.KtLightClass
-import org.jetbrains.kotlin.asJava.toLightClass
 import org.jetbrains.kotlin.idea.base.psi.deleteSingle
 import org.jetbrains.kotlin.idea.references.KtSimpleNameReference
+import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.allChildren
@@ -55,9 +60,17 @@ private val CONTAINER_CLASS_NAMES = listOf(
     ARRAY_CLASS_NAME, QUEUE_CLASS_NAME, COLLECTION_CLASS_NAME
 )
 
-internal fun PsiElement?.asPsiClass(): PsiClass? = when (this) {
+@OptIn(KaExperimentalApi::class, KaAllowAnalysisOnEdt::class)
+internal fun PsiElement?.toPsiClass(): PsiClass? = when (this) {
     is PsiClass -> this
-    is KtClassOrObject -> toLightClass()
+    is KtClassOrObject -> if (ApplicationManager.getApplication().isWriteAccessAllowed) null else let {
+        allowAnalysisOnEdt {
+            analyze(
+                it
+            ) { (it.symbol as? KaClassSymbol)?.asPsiClass() }
+        }
+    }
+
     else -> {
         if (ApplicationManager.getApplication().isUnitTestMode) {
             Logger.getInstance(PREFIX).error("Not a PsiClass or KtClass: $this")
@@ -356,3 +369,8 @@ internal fun isFollowedByTerminal(element: PsiElement, type: IElementType): Bool
     val nextLeaf = PsiTreeUtil.nextVisibleLeaf(element)
     return nextLeaf != null && nextLeaf.node.elementType == type
 }
+
+internal fun KtExpression.isExclExclExpression(): Boolean =
+    this is KtUnaryExpression && operationReference.getReferencedNameElementType() == KtTokens.EXCLEXCL
+
+internal fun Project.allScope() = GlobalSearchScope.allScope(this)

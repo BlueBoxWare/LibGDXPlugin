@@ -3,6 +3,7 @@ package com.gmail.blueboxware.libgdxplugin.filetypes.skin.refactoring
 import com.gmail.blueboxware.libgdxplugin.filetypes.skin.references.SkinJavaClassReference
 import com.gmail.blueboxware.libgdxplugin.utils.childrenOfType
 import com.gmail.blueboxware.libgdxplugin.utils.findAllInnerClasses
+import com.gmail.blueboxware.libgdxplugin.utils.toPsiClass
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiElement
@@ -11,7 +12,6 @@ import com.intellij.psi.search.searches.ReferencesSearch
 import com.intellij.refactoring.listeners.RefactoringElementListener
 import com.intellij.refactoring.listeners.RefactoringElementListenerProvider
 import com.intellij.util.concurrency.annotations.RequiresBlockingContext
-import org.jetbrains.kotlin.asJava.toLightClass
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtFile
 
@@ -50,7 +50,7 @@ internal class SkinRefactoringElementListenerProvider : RefactoringElementListen
         val refToClassMap = mutableMapOf<SkinJavaClassReference, PsiClass>()
 
         for (clazz in classes) {
-            (((clazz as? KtClass)?.toLightClass() ?: clazz) as? PsiClass)?.let { psiClass ->
+            (((clazz as? KtClass)?.toPsiClass() ?: clazz) as? PsiClass)?.let { psiClass ->
 
                 for (innerClass in psiClass.findAllInnerClasses()) {
                     ReferencesSearch.search(innerClass, GlobalSearchScope.allScope(element.project), true)

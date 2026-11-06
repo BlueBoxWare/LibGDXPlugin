@@ -22,7 +22,7 @@ import com.gmail.blueboxware.libgdxplugin.filetypes.tree.getClassReferences
 import com.gmail.blueboxware.libgdxplugin.filetypes.tree.getDefaultAiTaskClasses
 import com.gmail.blueboxware.libgdxplugin.filetypes.tree.psi.*
 import com.gmail.blueboxware.libgdxplugin.filetypes.tree.psi.impl.PsiTreeTasknameImpl
-import com.gmail.blueboxware.libgdxplugin.utils.asPsiClass
+import com.gmail.blueboxware.libgdxplugin.utils.toPsiClass
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.util.NlsSafe
 import com.intellij.openapi.util.TextRange
@@ -62,12 +62,12 @@ abstract class TreeTaskNameMixin(node: ASTNode) : PsiTreeTaskname, TreeElementIm
         references.filterNotNull().forEach { ref ->
             val res = ref.resolve()?.navigationElement
             if (res is PsiClass || res is KtClassOrObject) {
-                return res.asPsiClass()
+                return res.toPsiClass()
             } else if (res is PsiTreeAttribute) {
                 res.value?.vstring?.references?.forEach {
                     val target = it.resolve()?.navigationElement
                     if (target is PsiClass || target is KtClassOrObject) {
-                        return target.asPsiClass()
+                        return target.toPsiClass()
                     }
                 }
             }

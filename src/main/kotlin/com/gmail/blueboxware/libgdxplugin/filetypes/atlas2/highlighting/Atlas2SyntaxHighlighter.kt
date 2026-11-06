@@ -41,7 +41,7 @@ class Atlas2SyntaxHighlighter : SyntaxHighlighterBase() {
         val VALUE = TextAttributesKey.createTextAttributesKey("ATLAS.VALUE", DefaultLanguageHighlighterColors.STRING)
     }
 
-    override fun getTokenHighlights(tokenType: IElementType?): Array<TextAttributesKey> = pack(
+    override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> = pack(
         when (tokenType) {
             Atlas2ElementTypes.COMMA -> COMMA
             Atlas2ElementTypes.COLON -> COLON

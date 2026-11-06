@@ -1,0 +1,29 @@
+intellij.properties.backend.psi
+intellij.properties.backend
+intellij.java.impl
+
+intellij.kotlin.base.analysis
+# intellij.kotlin.base.analysis.platform
+intellij.kotlin.base.analysis.utils
+intellij.kotlin.base.codeInsight
+# intellij.kotlin.base.codeInsight.minimal
+intellij.kotlin.base.compilerConfiguration
+intellij.kotlin.base.compilerConfiguration.ui
+# intellij.kotlin.base.externalSystem
+# intellij.kotlin.base.facet
+intellij.kotlin.base.indices
+intellij.kotlin.base.jps
+intellij.kotlin.base.kdoc
+intellij.kotlin.base.platforms
+intellij.kotlin.base.plugin
+# intellij.kotlin.base.projectModel
+intellij.kotlin.base.projectStructure
+intellij.kotlin.base.psi
+# intellij.kotlin.base.resources
+# intellij.kotlin.base.scripting
+# intellij.kotlin.base.scripting.main.kts
+# intellij.kotlin.base.scripting.scratch
+# intellij.kotlin.base.scripting.scratch.definition
+intellij.kotlin.base.serialization
+# intellij.kotlin.base.statistics
+intellij.kotlin.base.util

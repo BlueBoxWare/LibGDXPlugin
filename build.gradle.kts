@@ -3,6 +3,7 @@ import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.GenerateLexerTask
 import org.jetbrains.intellij.platform.gradle.tasks.GenerateParserTask
+import org.jetbrains.intellij.platform.gradle.tasks.PatchPluginXmlTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
@@ -11,7 +12,7 @@ plugins {
     id("org.jetbrains.kotlin.jvm") version "2.4.0"
     id("com.github.blueboxware.tocme") version "1.8"
     id("org.jetbrains.intellij.platform") version "2.19.0"
-    id("org.jetbrains.intellij.platform.grammarkit") version "2.19.0"
+    id("org.jetbrains.intellij.platform.grammarkit") version "2.20.0"
 }
 
 group = providers.gradleProperty("pluginGroup").get()
@@ -28,7 +29,7 @@ repositories {
 dependencies {
     intellijPlatform {
         intellijIdea(providers.gradleProperty("platformVersion")) {
-            useInstaller = false
+            useInstaller = true
         }
         bundledPlugins(providers.gradleProperty("platformBundledPlugins").map { it.split(',') })
         bundledModules(providers.gradleProperty("platformBundledModules").map { it.split(',') })
@@ -135,6 +136,43 @@ tasks {
         include(project.tasks.getByName<Jar>("annotationsJar").includes)
         archiveBaseName.set(project.tasks.getByName<Jar>("annotationsJar").archiveBaseName)
         archiveVersion.set(providers.gradleProperty("pluginVersion"))
+    }
+
+
+    named<PatchPluginXmlTask>("patchPluginXml") {
+        dependsOn("unfuck")
+    }
+
+    register<DefaultTask>("unfuck") {
+
+        val pluginXmlName = "src/main/resources/META-INF/plugin.xml"
+
+        inputs.file("modules")
+        inputs.file(pluginXmlName)
+        outputs.file(pluginXmlName)
+
+        val modules =
+            file("modules").readLines().filter { it != "" && !it.startsWith("#") }
+        val plugin = file(pluginXmlName)
+
+        doLast {
+            val result = mutableListOf<String>()
+            var include = true
+            plugin.readLines().forEach { line ->
+                if (include && line.trimStart().startsWith("<module name=")) {
+                    include = false
+                    for (module in modules) {
+                        result.add("        <module name=\"$module\"/>")
+                    }
+                } else if (line.trim() == "</dependencies>") {
+                    include = true
+                }
+                if (include) {
+                    result.add(line)
+                }
+            }
+            plugin.writeText(result.joinToString("\n"))
+        }
     }
 
     fun generateParserTask(path: String, lexer: String, parser: String) {

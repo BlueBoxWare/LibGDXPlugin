@@ -1,3 +1,6 @@
+### 1.30.1
+* Compatibility with IntelliJ 2026.3
+
 ### 1.30
 * Minimum IntelliJ version: 262.9437.185
 * gdxAI Behavior Trees: support for subtrees

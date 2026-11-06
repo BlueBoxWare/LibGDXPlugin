@@ -9,8 +9,10 @@ import com.gmail.blueboxware.libgdxplugin.utils.DollarClassName
 import com.intellij.application.options.CodeStyle
 import com.intellij.codeInsight.intention.FileModifier
 import com.intellij.codeInspection.LocalQuickFixOnPsiElement
+import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.FileEditorOpenRequest
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
@@ -43,40 +45,46 @@ class CreateAssetQuickFix(
 
     override fun getText(): String = "Create resource '$assetName'" + if (filename != null) " in '$filename'" else ""
 
+    @Suppress("UnstableApiUsage")
     override fun invoke(project: Project, file: PsiFile, startElement: PsiElement, endElement: PsiElement) {
 
         val skinFile = startElement.containingFile as? SkinFileImpl ?: return
+        val virtualFile = skinFile.virtualFile ?: return
 
-        skinFile.virtualFile?.let { virtualFile ->
-            FileEditorManager.getInstance(project).openFile(virtualFile, true, true)
-        }
+        FileEditorManager.getInstance(project)
+            .requestOpenFile(virtualFile, FileEditorOpenRequest.withFocus(true).withReuseOpen(false)).thenAccept {
 
-        val (_, position) = when (className.plainName) {
-            DRAWABLE_CLASS_NAME -> skinFile.addTintedDrawable(assetName, startElement as? SkinElement)
-            COLOR_CLASS_NAME -> skinFile.addColor(assetName, startElement as? SkinElement)
-            else -> skinFile.addResource(className, assetName, startElement as? SkinElement)
-        } ?: return
+                WriteCommandAction.writeCommandAction(project).run<Throwable> {
 
-        FileEditorManager.getInstance(project).selectedTextEditor?.let { editor ->
-            FileDocumentManager.getInstance().let { fileDocumentManager ->
-                if (fileDocumentManager.getFile(editor.document) == file.virtualFile) {
-                    editor.caretModel.moveToOffset(position)
+                    val (_, position) = when (className.plainName) {
+                        DRAWABLE_CLASS_NAME -> skinFile.addTintedDrawable(assetName, startElement as? SkinElement)
+                        COLOR_CLASS_NAME -> skinFile.addColor(assetName, startElement as? SkinElement)
+                        else -> skinFile.addResource(className, assetName, startElement as? SkinElement)
+                    } ?: return@run
 
-                    if (
-                        className.plainName != DRAWABLE_CLASS_NAME
-                        && className.plainName != COLOR_CLASS_NAME
-                        && CodeStyle
-                            .getLanguageSettings(file, LibGDXSkinLanguage.INSTANCE)
-                            .SPACE_WITHIN_BRACES
-                    ) {
-                        PsiDocumentManager.getInstance(project).doPostponedOperationsAndUnblockDocument(editor.document)
-                        editor.document.insertString(editor.caretModel.offset, "  ")
-                        editor.caretModel.moveToOffset(editor.caretModel.offset - 2)
+                    FileEditorManager.getInstance(project).selectedTextEditor?.let { editor ->
+                        FileDocumentManager.getInstance().let { fileDocumentManager ->
+                            if (fileDocumentManager.getFile(editor.document) == file.virtualFile) {
+                                editor.caretModel.moveToOffset(position)
+
+                                if (
+                                    className.plainName != DRAWABLE_CLASS_NAME
+                                    && className.plainName != COLOR_CLASS_NAME
+                                    && CodeStyle
+                                        .getLanguageSettings(file, LibGDXSkinLanguage.INSTANCE)
+                                        .SPACE_WITHIN_BRACES
+                                ) {
+                                    PsiDocumentManager.getInstance(project)
+                                        .doPostponedOperationsAndUnblockDocument(editor.document)
+                                    editor.document.insertString(editor.caretModel.offset, "  ")
+                                    editor.caretModel.moveToOffset(editor.caretModel.offset - 2)
+                                }
+
+                            }
+                        }
                     }
-
                 }
             }
-        }
 
     }
 

@@ -6,9 +6,9 @@ import com.intellij.find.findUsages.PsiElement2UsageTargetAdapter
 import com.intellij.openapi.editor.Editor
 import com.intellij.psi.*
 import com.intellij.usages.UsageTarget
-import org.jetbrains.kotlin.asJava.toLightAnnotation
+import org.jetbrains.kotlin.analysis.api.permissions.KaAllowAnalysisOnEdt
+import org.jetbrains.kotlin.analysis.api.permissions.allowAnalysisOnEdt
 import org.jetbrains.kotlin.lexer.KtTokens
-import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
@@ -61,11 +61,13 @@ internal class LibGDXTagUsageTargetProvider : DefaultUsageTargetProvider() {
                 )
             ) {
 
+                @OptIn(KaAllowAnalysisOnEdt::class)
                 if (
-                    sourceElement
-                        .getParentOfType<KtAnnotationEntry>()
-                        ?.toLightAnnotation()
-                        ?.qualifiedName == TAG_ANNOTATION_NAME
+                    allowAnalysisOnEdt {
+                        sourceElement
+                            .getParentOfType<KtStringTemplateExpression>()
+                            ?.isInAnnotation(TAG_ANNOTATION_NAME)
+                    } == true
                     || sourceElement
                         .getParentOfType<KtCallExpression>()
                         ?.isColorsPutCall() == true

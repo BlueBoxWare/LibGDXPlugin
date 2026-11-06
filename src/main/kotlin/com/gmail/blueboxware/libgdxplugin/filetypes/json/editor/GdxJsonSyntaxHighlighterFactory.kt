@@ -33,7 +33,7 @@ internal class GdxJsonSyntaxHighlighterFactory : SyntaxHighlighterFactory() {
 
     class GdxJsonHighlighter : SyntaxHighlighterBase() {
 
-        override fun getTokenHighlights(tokenType: IElementType?): Array<TextAttributesKey> =
+        override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> =
             pack(attributes[tokenType])
 
         override fun getHighlightingLexer(): Lexer = GdxJsonLexer()

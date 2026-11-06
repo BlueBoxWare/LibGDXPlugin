@@ -90,7 +90,7 @@ internal class SkinSyntaxHighlighterFactory : SyntaxHighlighterFactory() {
             )
         }
 
-        override fun getTokenHighlights(tokenType: IElementType?): Array<TextAttributesKey> {
+        override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> {
             return pack(attributes[tokenType])
         }
 

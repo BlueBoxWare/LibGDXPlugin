@@ -3,10 +3,8 @@ package com.gmail.blueboxware.libgdxplugin.inspections.kotlin
 import com.gmail.blueboxware.libgdxplugin.inspections.checkForUnusedClassTag
 import com.gmail.blueboxware.libgdxplugin.message
 import com.gmail.blueboxware.libgdxplugin.utils.TAG_ANNOTATION_NAME
-import com.gmail.blueboxware.libgdxplugin.utils.getParentOfType
+import com.gmail.blueboxware.libgdxplugin.utils.isInAnnotation
 import com.intellij.codeInspection.ProblemsHolder
-import org.jetbrains.kotlin.asJava.toLightAnnotation
-import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.KtVisitorVoid
 
@@ -35,8 +33,7 @@ internal class KotlinUnusedClassTagInspection : LibGDXKotlinBaseInspection() {
 
         override fun visitStringTemplateExpression(expression: KtStringTemplateExpression) {
 
-            if (expression.getParentOfType<KtAnnotationEntry>()
-                    ?.toLightAnnotation()?.qualifiedName == TAG_ANNOTATION_NAME
+            if (expression.isInAnnotation(TAG_ANNOTATION_NAME)
             ) {
 
                 checkForUnusedClassTag(expression, holder)

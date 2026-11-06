@@ -5,6 +5,7 @@ import com.intellij.psi.*
 import com.intellij.psi.search.searches.AnnotatedElementsSearch
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.PsiUtil
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.asJava.elements.KtLightAbstractAnnotation
 import org.jetbrains.kotlin.asJava.elements.KtLightField
 import org.jetbrains.kotlin.asJava.elements.KtLightMember
@@ -12,7 +13,6 @@ import org.jetbrains.kotlin.asJava.elements.KtLightMethod
 import org.jetbrains.kotlin.idea.base.util.projectScope
 import org.jetbrains.kotlin.idea.util.findAnnotation
 import org.jetbrains.kotlin.psi.*
-import org.jetbrains.kotlin.types.expressions.ExpressionTypingUtils
 
 
 /*
@@ -118,7 +118,7 @@ private fun KtExpression.unwrap(): KtExpression {
         if (baseExpression is KtBinaryExpressionWithTypeRHS) {
             baseExpression = baseExpression.left
         }
-        if (baseExpression is KtPostfixExpression && ExpressionTypingUtils.isExclExclExpression(baseExpression)) {
+        if (baseExpression is KtPostfixExpression && baseExpression.isExclExclExpression()) {
             baseExpression = baseExpression.baseExpression
         }
         if (baseExpression == expression) {
@@ -166,3 +166,10 @@ internal fun KtAnnotated.getAnnotation(annotationClass: PsiClass): AnnotationWra
             KtAnnotationWrapper(annotationEntry)
         }
     }
+
+internal fun KtStringTemplateExpression?.isInAnnotation(fqn: String): Boolean =
+    this?.getParentOfType<KtAnnotationEntry>()?.let { annotationEntry ->
+        analyze(annotationEntry) {
+            annotationEntry.classId()?.asFqNameString() == fqn
+        }
+    } ?: false

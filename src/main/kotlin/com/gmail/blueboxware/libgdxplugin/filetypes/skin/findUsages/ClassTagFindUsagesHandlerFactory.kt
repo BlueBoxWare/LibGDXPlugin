@@ -2,13 +2,12 @@ package com.gmail.blueboxware.libgdxplugin.filetypes.skin.findUsages
 
 import com.gmail.blueboxware.libgdxplugin.utils.TAG_ANNOTATION_NAME
 import com.gmail.blueboxware.libgdxplugin.utils.getParentOfType
+import com.gmail.blueboxware.libgdxplugin.utils.isInAnnotation
 import com.intellij.find.findUsages.FindUsagesHandler
 import com.intellij.find.findUsages.FindUsagesHandlerFactory
 import com.intellij.psi.PsiAnnotation
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiLiteralExpression
-import org.jetbrains.kotlin.asJava.toLightAnnotation
-import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
 
@@ -39,6 +38,5 @@ internal class ClassTagFindUsagesHandlerFactory : FindUsagesHandlerFactory() {
 
     override fun canFindUsages(element: PsiElement): Boolean =
         (element as? PsiLiteralExpression)?.getParentOfType<PsiAnnotation>()?.qualifiedName == TAG_ANNOTATION_NAME
-                || (element as? KtStringTemplateExpression)?.getParentOfType<KtAnnotationEntry>()
-            ?.toLightAnnotation()?.qualifiedName == TAG_ANNOTATION_NAME
+                || (element as? KtStringTemplateExpression).isInAnnotation(TAG_ANNOTATION_NAME)
 }

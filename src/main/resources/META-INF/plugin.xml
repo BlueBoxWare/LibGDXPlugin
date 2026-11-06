@@ -30,10 +30,7 @@
 
     <change-notes><![CDATA[
         <ul>
-            <li>Minimum IntelliJ version: 262.9437.185</li>
-            <li>gdxAI Behavior Trees: support for subtrees</li>
-            <li>gdxAI Behavior Trees: fix handling of question marks in task names</li>
-            <li>Misc. fixes</li>
+            <li>Compatibility with IntelliJ 2026.3</li>
         </ul>
         ]]>
     </change-notes>
@@ -44,9 +41,23 @@
         <plugin id="com.intellij.properties"/>
         <plugin id="com.intellij.modules.json"/>
         <plugin id="com.intellij.modules.platform"/>
-        <module name="intellij.spellchecker"/>
         <module name="intellij.properties.backend.psi"/>
         <module name="intellij.properties.backend"/>
+        <module name="intellij.java.impl"/>
+        <module name="intellij.kotlin.base.analysis"/>
+        <module name="intellij.kotlin.base.analysis.utils"/>
+        <module name="intellij.kotlin.base.codeInsight"/>
+        <module name="intellij.kotlin.base.compilerConfiguration"/>
+        <module name="intellij.kotlin.base.compilerConfiguration.ui"/>
+        <module name="intellij.kotlin.base.indices"/>
+        <module name="intellij.kotlin.base.jps"/>
+        <module name="intellij.kotlin.base.kdoc"/>
+        <module name="intellij.kotlin.base.platforms"/>
+        <module name="intellij.kotlin.base.plugin"/>
+        <module name="intellij.kotlin.base.projectStructure"/>
+        <module name="intellij.kotlin.base.psi"/>
+        <module name="intellij.kotlin.base.serialization"/>
+        <module name="intellij.kotlin.base.util"/>
     </dependencies>
 
     <projectListeners>
