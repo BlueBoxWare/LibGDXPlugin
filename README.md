@@ -1,6 +1,10 @@
 [![Current version](https://img.shields.io/github/release/BlueBoxware/LibGDXPlugin.svg)](https://github.com/BlueBoxWare/LibGDXPlugin/releases/latest)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/8509-libgdx-inspections.svg)](https://plugins.jetbrains.com/plugin/8509-libgdx-inspections)
 
+> [!CAUTION]
+> Currently not maintained.
+
+
 This unofficial plugin adds a number of [libGDX](https://libgdx.badlogicgames.com/) related features and tools to
 [IntelliJ](https://www.jetbrains.com/idea/) and [Android Studio](https://developer.android.com/studio/index.html).
 
